@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 const categories = [
   {
     name: "Living room",
+    slug: "living-room",
     count: "24 pieces",
     image:
       "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85",
@@ -17,12 +18,14 @@ const categories = [
   },
   {
     name: "Dining",
+    slug: "dining",
     count: "18 pieces",
     image:
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85",
   },
   {
     name: "Bedroom",
+    slug: "bedroom",
     count: "16 pieces",
     image:
       "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85",
@@ -31,6 +34,7 @@ const categories = [
 
 const products = [
   {
+    slug: "the-sunday-sofa",
     name: "The Sunday Sofa",
     category: "Living room",
     price: "$1,890",
@@ -40,6 +44,7 @@ const products = [
     tone: "sand",
   },
   {
+    slug: "forma-lounge-chair",
     name: "Forma Lounge Chair",
     category: "Lounge chairs",
     price: "$740",
@@ -49,6 +54,7 @@ const products = [
     tone: "clay",
   },
   {
+    slug: "arlo-side-table",
     name: "Arlo Side Table",
     category: "Side tables",
     price: "$320",
@@ -80,7 +86,11 @@ const reviews = [
 function ProductCard({ product }) {
   return (
     <article className="product-card">
-      <Link className={`product-image ${product.tone}`} to="/shop" aria-label={`View ${product.name}`}>
+      <Link
+        className={`product-image ${product.tone}`}
+        to={`/shop?product=${product.slug}`}
+        aria-label={`View ${product.name}`}
+      >
         <img src={product.image} alt={product.name} loading="lazy" />
         <span className="product-label">{product.label}</span>
         <span className="product-quick-view">Discover <FiArrowUpRight /></span>
@@ -158,7 +168,7 @@ export default function Home() {
           {categories.map((category, index) => (
             <Link
               className={`category-card ${category.className || ""}`}
-              to="/categories"
+              to={`/shop?category=${category.slug}`}
               key={category.name}
             >
               <img src={category.image} alt={`${category.name} furniture inspiration`} loading="lazy" />

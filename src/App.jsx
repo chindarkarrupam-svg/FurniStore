@@ -6,8 +6,10 @@ import {
   RouterProvider,
   useLocation,
 } from "react-router-dom";
+import { FiCheck, FiX } from "react-icons/fi";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
+import { StoreProvider, useStore } from "./context/StoreContext.jsx";
 import About from "./pages/About.jsx";
 import Categories from "./pages/Categories.jsx";
 import Contact from "./pages/Contact.jsx";
@@ -27,6 +29,21 @@ function ScrollToTop() {
   return null;
 }
 
+function ToastBanner() {
+  const { toast, dismissToast } = useStore();
+  if (!toast) return null;
+
+  return (
+    <div className={`toast-banner toast-${toast.tone}`} role="status" aria-live="polite">
+      <FiCheck aria-hidden="true" />
+      <span>{toast.message}</span>
+      <button type="button" onClick={dismissToast} aria-label="Dismiss notification">
+        <FiX />
+      </button>
+    </div>
+  );
+}
+
 function SiteLayout() {
   return (
     <>
@@ -36,6 +53,7 @@ function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
+      <ToastBanner />
     </>
   );
 }
@@ -43,10 +61,12 @@ function SiteLayout() {
 function NotFound() {
   return (
     <section className="route-page page-shell">
-      <span className="eyebrow"><span className="eyebrow-line" /> Page not found</span>
-      <h1>Looks like this room is empty.</h1>
-      <p>The page you’re looking for isn’t here. Let’s find our way back home.</p>
-      <Link className="button button-dark" to="/">Back to home</Link>
+      <div className="route-page-copy">
+        <span className="eyebrow"><span className="eyebrow-line" /> Page not found</span>
+        <h1>Looks like this room is empty.</h1>
+        <p>The page you’re looking for isn’t here. Let’s find our way back home.</p>
+        <Link className="button button-dark" to="/">Back to home</Link>
+      </div>
     </section>
   );
 }
@@ -69,5 +89,9 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <StoreProvider>
+      <RouterProvider router={router} />
+    </StoreProvider>
+  );
 }

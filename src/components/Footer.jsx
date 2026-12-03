@@ -12,16 +12,16 @@ const footerLinks = [
     heading: "Explore",
     links: [
       ["Shop all", "/shop"],
-      ["Living room", "/categories"],
-      ["Bedroom", "/categories"],
-      ["Dining", "/categories"],
+      ["Living room", "/shop?category=living-room"],
+      ["Bedroom", "/shop?category=bedroom"],
+      ["Dining", "/shop?category=dining"],
     ],
   },
   {
     heading: "About us",
     links: [
       ["Our story", "/about"],
-      ["Journal", "/about"],
+      ["Craftsmanship", "/about"],
       ["Sustainability", "/about"],
       ["Get in touch", "/contact"],
     ],
@@ -31,18 +31,39 @@ const footerLinks = [
     links: [
       ["Shipping & delivery", "/contact"],
       ["Returns", "/contact"],
-      ["Care guide", "/contact"],
+      ["Shopping bag", "/cart"],
       ["FAQs", "/contact"],
     ],
   },
 ];
 
 export default function Footer() {
-  const [subscribed, setSubscribed] = useState(false);
+  const [email, setEmail] = useState("");
+  const [statusMessage, setStatusMessage] = useState("No clutter. Just the good stuff.");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubscribe(event) {
+  async function handleSubscribe(event) {
     event.preventDefault();
-    setSubscribed(true);
+    if (!email.trim()) return;
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setStatusMessage(data.error || "Please enter a valid email address.");
+      } else {
+        setStatusMessage(data.message);
+        setEmail("");
+      }
+    } catch {
+      setStatusMessage("Unable to subscribe right now. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -81,16 +102,16 @@ export default function Footer() {
                 type="email"
                 placeholder="Your email address"
                 autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
-              <button type="submit" aria-label="Join the newsletter">
+              <button type="submit" aria-label="Join the newsletter" disabled={submitting}>
                 <FiArrowRight />
               </button>
             </form>
             <span className="newsletter-note" role="status">
-              {subscribed
-                ? "Thanks! This demo doesn't send or store email addresses."
-                : "No clutter. Just the good stuff."}
+              {statusMessage}
             </span>
           </div>
         </div>
